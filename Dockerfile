@@ -2,14 +2,14 @@
 # it's a container to build the web app without changing the host
 # "containerize all the things"
 
-FROM tsari/wheezy-apache-php
+FROM invia/wheezy-apache-php:latest
 LABEL authors="Tibor Sári <tiborsari@gmx.de>, Hans-Peter Buniat <hpbuniat@googlemail.com>"
 
 # php
 ENV DEBIAN_FRONTEND noninteractive
 ENV NODE_VERSION 8.17.0
-ENV NPM_VERSION 6.13.4
-ENV COMPOSER_VERSION 2.1.8
+ENV NPM_VERSION 6.14.17
+ENV COMPOSER_VERSION 2.2.0
 
 # wheezy is no longer provided by deb.debian.org, replaced with archive.debian.org
 RUN printf 'deb http://archive.debian.org/debian wheezy main contrib non-free\ndeb http://archive.debian.org/debian-security/ wheezy/updates main contrib non-free\n' > /etc/apt/sources.list \
@@ -18,7 +18,7 @@ RUN printf 'deb http://archive.debian.org/debian wheezy main contrib non-free\nd
 RUN \
     apt-get update -o Acquire::Check-Valid-Until=false -qqy && \
     apt-get upgrade -o Acquire::Check-Valid-Until=false -qqy && \
-    apt-get install -o Acquire::Check-Valid-Until=false --no-install-recommends -y --force-yes \
+    apt-get install -o Acquire::Check-Valid-Until=false --no-install-recommends -qqy --force-yes \
         apt-transport-https \
         apt-utils \
         autoconf \
@@ -29,27 +29,20 @@ RUN \
         g++ \
         gcc \
         git \
-        imagemagick \
         libbz2-dev \
         libc6-dev \
-        libcurl4-openssl-dev \
         libevent-dev \
         libffi-dev \
         libgeoip-dev \
         libglib2.0-dev \
-        libjpeg-dev \
         liblzma-dev \
-        libmagickcore-dev \
-        libmagickwand-dev \
         libmysqlclient-dev \
         libncurses-dev \
-        libpng-dev \
         libpq-dev \
         libreadline-dev \
         libsqlite3-dev \
         libssl-dev \
         libtool \
-        libwebp-dev \
         libxml2-dev \
         libxslt-dev \
         libyaml-dev \
@@ -57,17 +50,34 @@ RUN \
         mysql-client \
         patch \
         xz-utils \
-        zlib1g-dev \
         openssh-client \
         rsync \
         subversion \
         sudo \
         unzip \
+        zlib1g-dev \
     && \
-    apt-get -t wheezy-backports install -qqy --force-yes \
+    apt-get install -o Acquire::Check-Valid-Until=false --no-install-recommends -qqy --force-yes \
+        imagemagick \
+        libjpeg-dev \
+        libpng-dev \
+        libwebp-dev \
+        libmagickcore-dev \
+        libmagickcore5-extra \
+        libmagickcore-dev \
+    && \
+    apt-get -t wheezy-backports install -o Acquire::Check-Valid-Until=false --no-install-recommends -qqy --force-yes \
         git \
-    && \
-    rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
+        ca-certificates
+RUN \
+    apt-get install -y --force-yes \
+        ca-certificates \
+        #libcurl4-openssl-dev \
+        #libldap-2.4-2=2.4.31+really2.4.40+dfsg-1+deb8u1~bpo70+1 \
+        #libldap2-dev \
+        #libgnutls-deb0-28 \
+    && update-ca-certificates --fresh \
+    && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 RUN set -ex \
       && for GPG_KEYS in \
@@ -100,16 +110,16 @@ RUN set -ex \
 RUN rm -rf /usr/local/bin/npm \
     && rm -rf /usr/local/lib/node_modules \
     && rm -rf ~/.npm \
+    && curl -sS --insecure -o /etc/ssl/certs/curl-cacert.pem "https://curl.se/ca/cacert.pem" \
+    && update-ca-certificates \
   && curl -sSLO "https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION-linux-x64.tar.gz" \
   && curl -sSLO "https://nodejs.org/dist/v$NODE_VERSION/SHASUMS256.txt.asc" \
     && gpg --verify SHASUMS256.txt.asc \
   && grep " node-v$NODE_VERSION-linux-x64.tar.gz\$" SHASUMS256.txt.asc | sha256sum -c - \
     && tar -xzf "node-v$NODE_VERSION-linux-x64.tar.gz" -C /usr/local --strip-components=1 \
     && rm "node-v$NODE_VERSION-linux-x64.tar.gz" SHASUMS256.txt.asc \
-  && curl -sS "https://dl.yarnpkg.com/debian/pubkey.gpg" | apt-key add - \
-    && echo "deb https://dl.yarnpkg.com/debian/ stable main" | tee /etc/apt/sources.list.d/yarn.list \
-  && apt-get -o Acquire::Check-Valid-Until=false update -qqy \
-    && apt-get install --no-install-recommends -qqy --force-yes yarn \
+  && curl -skSLO https://classic.yarnpkg.com/latest.tar.gz \
+    && tar -xzf latest.tar.gz -C /usr/local --strip-components=1 \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/* \
   && npm install -g bower node-gyp npm@$NPM_VERSION \
 #  && cd /usr/local/lib/node_modules/npm \
