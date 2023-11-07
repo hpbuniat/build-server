@@ -2,7 +2,7 @@
 # it's a container to build the web app without changing the host
 # "containerize all the things"
 
-FROM invia/wheezy-apache-php:latest
+FROM inviaflights/wheezy-apache-php:latest
 LABEL authors="Tibor Sári <tiborsari@gmx.de>, Hans-Peter Buniat <hpbuniat@googlemail.com>"
 
 # php
@@ -64,7 +64,6 @@ RUN \
         libwebp-dev \
         libmagickcore-dev \
         libmagickcore5-extra \
-        libmagickcore-dev \
     && \
     apt-get -t wheezy-backports install -o Acquire::Check-Valid-Until=false --no-install-recommends -qqy --force-yes \
         git \
