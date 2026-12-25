@@ -9,7 +9,7 @@ LABEL authors="Tibor Sári <tiborsari@gmx.de>, Hans-Peter Buniat <hpbuniat@googl
 ENV DEBIAN_FRONTEND noninteractive
 ENV NODE_VERSION 8.17.0
 ENV NPM_VERSION 6.14.17
-ENV COMPOSER_VERSION 2.2.0
+ENV COMPOSER_VERSION 2.2.29
 
 # wheezy is no longer provided by deb.debian.org, replaced with archive.debian.org
 RUN printf 'deb http://archive.debian.org/debian wheezy main contrib non-free\ndeb http://archive.debian.org/debian-security/ wheezy/updates main contrib non-free\n' > /etc/apt/sources.list \
@@ -58,12 +58,16 @@ RUN \
         zlib1g-dev \
     && \
     apt-get install -o Acquire::Check-Valid-Until=false --no-install-recommends -qqy --force-yes \
+        gifsicle \
         imagemagick \
         libjpeg-dev \
+        libjpeg-progs \
         libpng-dev \
         libwebp-dev \
         libmagickcore-dev \
         libmagickcore5-extra \
+        optipng \
+        webp \
     && \
     apt-get -t wheezy-backports install -o Acquire::Check-Valid-Until=false --no-install-recommends -qqy --force-yes \
         git \
@@ -92,7 +96,6 @@ RUN set -ex \
 	108F52B48DB57BB0CC439B2997B01419BD92F80A \
 	B9E2F5981AA6E0CD28160D9FF13993A75599653C \
 	9554F04D7259F04124DE6B476D5A82AC7E37093B \
-	1C050899334244A8AF75E53792EF661D867B9DFA \
 	B9AE9905FFD7803F25714661B63B535A4C206CA9 \
 	77984A986EBC2AA786BC0F66B01FBB92821C587A \
 	93C7E9E91B49E432C2F75674B0A78B0A6C481CF6 \
